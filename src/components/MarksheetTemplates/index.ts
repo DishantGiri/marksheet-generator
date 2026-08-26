@@ -3,3 +3,7 @@ export { ModernTemplate } from './ModernTemplate';
 export { MinimalTemplate } from './MinimalTemplate';
 export { FormalTemplate } from './FormalTemplate';
 export { CompactTemplate } from './CompactTemplate';
+export { UniversityTemplate } from './UniversityTemplate';
+export { NepalBoardTemplate } from './NepalBoardTemplate';
+export { TranscriptTemplate } from './TranscriptTemplate';
+export { ReportCardTemplate } from './ReportCardTemplate';

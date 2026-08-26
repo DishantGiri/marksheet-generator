@@ -3,10 +3,18 @@
 import type { Student, Subject, GradeRule } from "@/types/marksheet";
 import type { CalculatedStudentResult } from "@/types/marksheet";
 
-// ---- PNG Download ----
+// ---- PNG / JPEG / WEBP Image Download ----
 export async function downloadAsPNG(
   elementId: string,
   filename: string = "marksheet"
+): Promise<void> {
+  return downloadAsImageFormat(elementId, filename, "png");
+}
+
+export async function downloadAsImageFormat(
+  elementId: string,
+  filename: string = "marksheet",
+  format: "png" | "jpeg" | "webp" = "png"
 ): Promise<void> {
   const html2canvas = (await import("html2canvas")).default;
   const element = document.getElementById(elementId);
@@ -16,13 +24,15 @@ export async function downloadAsPNG(
     scale: 3,
     useCORS: true,
     allowTaint: true,
-    backgroundColor: "#ffffff",
+    backgroundColor: format === "png" ? "#ffffff" : "#ffffff",
     logging: false,
   });
 
+  const mimeType =
+    format === "jpeg" ? "image/jpeg" : format === "webp" ? "image/webp" : "image/png";
   const link = document.createElement("a");
-  link.download = `${filename}.png`;
-  link.href = canvas.toDataURL("image/png");
+  link.download = `${filename}.${format}`;
+  link.href = canvas.toDataURL(mimeType, 0.95);
   link.click();
 }
 
@@ -137,7 +147,7 @@ export function downloadAsCSV(
 
   const rows = students.map((s, idx) => {
     const res = results[idx];
-    const markCols: (string | number)[] = subjects.flatMap((sub) => {
+    const markCols: (string | number)[] = subjects.flatMap((sub): (string | number)[] => {
       const sr = res.subjectResults.find((r) => r.subjectId === sub.id);
       if (!sr) return ["", "", "", ""];
       if (sr.isAbsent) return ["ABS", "ABS", "ABS", "ABS"];

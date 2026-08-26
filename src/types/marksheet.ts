@@ -9,6 +9,8 @@ export interface Institution {
   website: string;
   principalName: string;
   authorizedSignatory: string;
+  checkedBy?: string;
+  dateOfIssue?: string;
 }
 
 export interface Subject {
@@ -92,7 +94,16 @@ export interface CalculatedStudentResult {
   subjectResults: CalculatedSubjectResult[];
 }
 
-export type MarksheetTemplateId = 'classic' | 'modern' | 'minimal' | 'formal' | 'compact';
+export type MarksheetTemplateId =
+  | 'classic'
+  | 'modern'
+  | 'minimal'
+  | 'formal'
+  | 'compact'
+  | 'university'
+  | 'nepal_board'
+  | 'transcript'
+  | 'report_card';
 
 export interface MarksheetTemplateOption {
   id: MarksheetTemplateId;

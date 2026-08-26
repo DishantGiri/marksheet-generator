@@ -8,7 +8,8 @@ import {
 import { calculateStudentResult } from "@/lib/calculator";
 import {
   ClassicTemplate, ModernTemplate, MinimalTemplate,
-  FormalTemplate, CompactTemplate,
+  FormalTemplate, CompactTemplate, UniversityTemplate,
+  NepalBoardTemplate, TranscriptTemplate, ReportCardTemplate,
 } from "./MarksheetTemplates";
 import {
   downloadAsPDF, downloadAsPNG, downloadAsJSON,
@@ -21,11 +22,15 @@ import {
 } from "lucide-react";
 
 const TEMPLATES: MarksheetTemplateOption[] = [
-  { id: "classic",  name: "Classic",  description: "Traditional double-border academic layout", previewColor: "bg-indigo-700" },
-  { id: "modern",   name: "Modern",   description: "Sleek gradient header with metric tiles",    previewColor: "bg-blue-600" },
-  { id: "minimal",  name: "Minimal",  description: "Clean monospace high-contrast layout",       previewColor: "bg-slate-700" },
-  { id: "formal",   name: "Formal",   description: "Certificate-style with golden tones",         previewColor: "bg-amber-700" },
-  { id: "compact",  name: "Compact",  description: "Dense layout for batch printing",             previewColor: "bg-teal-700" },
+  { id: "classic",    name: "Classic",     description: "Traditional double-border academic layout", previewColor: "bg-indigo-600" },
+  { id: "modern",     name: "Modern",      description: "Sleek gradient header with metric tiles",    previewColor: "bg-blue-600" },
+  { id: "minimal",    name: "Minimal",     description: "Clean monospace high-contrast layout",       previewColor: "bg-slate-700" },
+  { id: "formal",     name: "Formal",      description: "Certificate-style with golden tones",         previewColor: "bg-amber-700" },
+  { id: "compact",    name: "Compact",     description: "Dense layout for batch printing",             previewColor: "bg-teal-600" },
+  { id: "university", name: "University",  description: "Corporate banner with comments column",      previewColor: "bg-orange-600" },
+  { id: "nepal_board", name: "Board / SLC", description: "Official Govt Board layout with divisions",  previewColor: "bg-sky-700" },
+  { id: "transcript", name: "Transcript",  description: "Star watermark & grade scale legend",        previewColor: "bg-purple-600" },
+  { id: "report_card", name: "Report Card", description: "Curved emblem cutout with behavior summary", previewColor: "bg-emerald-600" },
 ];
 
 const DOWNLOAD_FORMATS = [
@@ -122,56 +127,54 @@ export const MarksheetPreviewModal: React.FC<MarksheetPreviewModalProps> = ({
     const result = calculateStudentResult(student, subjects, gradeRules);
     const props = { student, institution, result };
     switch (template) {
-      case "classic":  return <ClassicTemplate  {...props} />;
-      case "modern":   return <ModernTemplate   {...props} />;
-      case "minimal":  return <MinimalTemplate  {...props} />;
-      case "formal":   return <FormalTemplate   {...props} />;
-      case "compact":  return <CompactTemplate  {...props} />;
-      default:         return <ModernTemplate   {...props} />;
+      case "classic":     return <ClassicTemplate     {...props} />;
+      case "modern":      return <ModernTemplate      {...props} />;
+      case "minimal":     return <MinimalTemplate     {...props} />;
+      case "formal":      return <FormalTemplate      {...props} />;
+      case "compact":     return <CompactTemplate     {...props} />;
+      case "university":  return <UniversityTemplate  {...props} />;
+      case "nepal_board": return <NepalBoardTemplate  {...props} />;
+      case "transcript":  return <TranscriptTemplate  {...props} />;
+      case "report_card": return <ReportCardTemplate  {...props} />;
+      default:            return <ModernTemplate      {...props} />;
     }
   };
 
   if (students.length === 0) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/90 backdrop-blur-md overflow-hidden">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden" style={{ background: "rgb(var(--bg-page))" }}>
 
       {/* Control Bar */}
-      <div className="no-print flex-shrink-0 border-b border-white/[0.06] bg-slate-950/95 px-4 py-3">
+      <div className="no-print flex-shrink-0 border-b px-4 py-3" style={{ borderColor: "rgb(var(--border))", background: "rgb(var(--bg-card))" }}>
         <div className="max-w-screen-xl mx-auto flex flex-wrap items-center justify-between gap-3">
 
           {/* Left: View Toggle + Navigator */}
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setIsBulk(!isBulk)}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all ${
-                isBulk
-                  ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-300"
-                  : "border-white/10 bg-white/5 text-slate-400 hover:text-slate-200"
-              }`}
+              className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all"
+              style={isBulk
+                ? { borderColor: "rgba(99,102,241,0.3)", background: "rgba(99,102,241,0.1)", color: "#6366f1" }
+                : { borderColor: "rgb(var(--border))", background: "rgb(var(--bg-input))", color: "rgb(var(--fg-muted))" }
+              }
             >
               <Layers className="h-3.5 w-3.5" />
               {isBulk ? "All Students" : "Single View"}
             </button>
 
             {!isBulk && students.length > 1 && (
-              <div className="flex items-center rounded-lg border border-white/10 bg-white/5">
-                <button
-                  disabled={currentIdx === 0}
-                  onClick={() => setIdx((i) => Math.max(0, i - 1))}
-                  className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
-                >
+              <div className="flex items-center rounded-lg border" style={{ borderColor: "rgb(var(--border))", background: "rgb(var(--bg-input))" }}>
+                <button disabled={currentIdx === 0} onClick={() => setIdx(i => Math.max(0, i - 1))}
+                  className="p-1.5 disabled:opacity-30 transition-colors" style={{ color: "rgb(var(--fg-muted))" }}>
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <div className="border-x border-white/10 px-3 py-1">
-                  <p className="text-xs font-bold text-white">{currentStudent.fullName}</p>
-                  <p className="text-[10px] text-slate-500 font-mono">Roll #{currentStudent.rollNumber} &bull; {currentIdx + 1}/{students.length}</p>
+                <div className="border-x px-3 py-1" style={{ borderColor: "rgb(var(--border))" }}>
+                  <p className="text-xs font-bold" style={{ color: "rgb(var(--fg))" }}>{currentStudent.fullName}</p>
+                  <p className="text-[10px] font-mono" style={{ color: "rgb(var(--fg-muted))" }}>Roll #{currentStudent.rollNumber} · {currentIdx + 1}/{students.length}</p>
                 </div>
-                <button
-                  disabled={currentIdx === students.length - 1}
-                  onClick={() => setIdx((i) => Math.min(students.length - 1, i + 1))}
-                  className="p-1.5 text-slate-400 hover:text-white disabled:opacity-30 transition-colors"
-                >
+                <button disabled={currentIdx === students.length - 1} onClick={() => setIdx(i => Math.min(students.length - 1, i + 1))}
+                  className="p-1.5 disabled:opacity-30 transition-colors" style={{ color: "rgb(var(--fg-muted))" }}>
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -179,17 +182,11 @@ export const MarksheetPreviewModal: React.FC<MarksheetPreviewModalProps> = ({
           </div>
 
           {/* Center: Template Switcher */}
-          <div className="flex items-center gap-1 bg-slate-900/80 rounded-xl border border-white/[0.06] p-1">
+          <div className="flex items-center gap-1 rounded-xl border p-1" style={{ background: "rgb(var(--bg-page))", borderColor: "rgb(var(--border))" }}>
             {TEMPLATES.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setTemplate(t.id)}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                  template === t.id
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-500 hover:text-slate-300"
-                }`}
-              >
+              <button key={t.id} onClick={() => setTemplate(t.id)}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${template === t.id ? "bg-indigo-500 text-white shadow-sm" : ""}`}
+                style={template !== t.id ? { color: "rgb(var(--fg-muted))" } : undefined}>
                 <span className={`h-2 w-2 rounded-full ${t.previewColor}`} />
                 {t.name}
               </button>
@@ -198,55 +195,32 @@ export const MarksheetPreviewModal: React.FC<MarksheetPreviewModalProps> = ({
 
           {/* Right: Downloads + Print + Close */}
           <div className="flex items-center gap-2">
-            {/* Download Format Buttons */}
             {DOWNLOAD_FORMATS.map(({ id, label, icon: Icon, color, tip }) => (
-              <button
-                key={id}
-                onClick={() => handleDownload(id)}
-                disabled={!!loading}
-                className="btn-icon relative group"
-                data-tooltip={tip}
-              >
+              <button key={id} onClick={() => handleDownload(id)} disabled={!!loading} className="btn-icon relative group" data-tooltip={tip}>
                 {loading === id
                   ? <div className="h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" />
-                  : <Icon className={`h-3.5 w-3.5 ${color}`} />
-                }
+                  : <Icon className={`h-3.5 w-3.5 ${color}`} />}
               </button>
             ))}
-
-            <div className="w-px h-6 bg-white/10 mx-1" />
-
-            <button
-              onClick={() => window.print()}
-              className="btn-primary"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              Print
-            </button>
-
-            <button onClick={onClose} className="btn-icon">
-              <X className="h-4 w-4" />
-            </button>
+            <div className="w-px h-6 mx-1" style={{ background: "rgb(var(--border))" }} />
+            <button onClick={() => window.print()} className="btn-primary"><Printer className="h-3.5 w-3.5" />Print</button>
+            <button onClick={onClose} className="btn-icon"><X className="h-4 w-4" /></button>
           </div>
         </div>
 
-        {/* Notification */}
         {notification && (
-          <div className={`mt-2 mx-auto max-w-screen-xl flex items-center gap-2 rounded-lg border p-2.5 text-xs font-medium animate-fadeIn ${
-            notification.type === "success"
-              ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
-              : "border-red-500/25 bg-red-500/10 text-red-400"
-          }`}>
-            {notification.type === "success"
-              ? <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
-              : <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" />}
+          <div className="mt-2 mx-auto max-w-screen-xl flex items-center gap-2 rounded-lg border p-2.5 text-xs font-medium animate-fadeIn"
+            style={notification.type === "success"
+              ? { borderColor: "rgba(16,185,129,0.25)", background: "rgba(16,185,129,0.08)", color: "#059669" }
+              : { borderColor: "rgba(239,68,68,0.25)",  background: "rgba(239,68,68,0.08)",  color: "#dc2626" }}>
+            {notification.type === "success" ? <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" /> : <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" />}
             {notification.text}
           </div>
         )}
       </div>
 
-      {/* Print Area (scrollable on screen, printed clean) */}
-      <div className="flex-1 overflow-y-auto bg-slate-900/50 p-6 sm:p-10">
+      {/* Print Area */}
+      <div className="flex-1 overflow-y-auto p-6 sm:p-10" style={{ background: "rgb(var(--bg-page))" }}>
         {isBulk ? (
           <div id="bulk-print-area" className="space-y-8">
             {students.map((s) => (
